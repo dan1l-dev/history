@@ -217,6 +217,34 @@
             color: var(--error-text) !important;
         }
 
+        .test-feedback {
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 8px;
+            background: var(--error-bg);
+            border-left: 4px solid var(--error-border);
+            color: var(--text);
+        }
+
+        .test-feedback p + p {
+            margin-top: 6px;
+        }
+
+        .btn-continue {
+            margin-top: 12px;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-continue:hover {
+            background: var(--primary-hover);
+        }
+
         .hidden {
             display: none !important;
         }
@@ -563,7 +591,10 @@ const rawQuestions = [
 ];
 
 let testQuestions = [];
-let userAnswers = {}; // key: original index, value: chosen option index
+let correctCount = 0;
+let wrongCount = 0;
+let awaitingRetry = false;
+let lastWrongOption = null;
 
 // Переключение вкладок
 function switchTab(tab) {
@@ -633,70 +664,93 @@ function renderTest() {
     const listEl = document.getElementById('test-list');
     listEl.innerHTML = '';
 
-    testQuestions.forEach((qObj, displayIdx) => {
+    if (testQuestions.length === 0) {
         const card = document.createElement('div');
         card.className = 'card';
-
-        const answeredIdx = userAnswers[qObj.origIdx];
-        const isAnswered = answeredIdx !== undefined;
-
-        let optionsHtml = '<div class="options-list">';
-        qObj.options.forEach((opt, optIdx) => {
-            let btnClass = 'option-btn';
-            if (isAnswered) {
-                if (opt.isCorrect) {
-                    btnClass += ' correct';
-                } else if (optIdx === answeredIdx) {
-                    btnClass += ' wrong';
-                }
-            }
-            const disabledAttr = isAnswered ? 'disabled' : '';
-            optionsHtml += `<button class="${btnClass}" ${disabledAttr} onclick="selectAnswer(${qObj.origIdx}, ${optIdx})">${opt.text}</button>`;
-        });
-        optionsHtml += '</div>';
-
-        card.innerHTML = `
-            <div class="q-title"><span class="q-num">${displayIdx + 1}.</span> ${qObj.question}</div>
-            ${optionsHtml}
-        `;
+        card.textContent = 'Готово! Все вопросы пройдены.';
         listEl.appendChild(card);
+        updateStats();
+        return;
+    }
+
+    const qObj = testQuestions[0];
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    let optionsHtml = '<div class="options-list">';
+    qObj.options.forEach((opt, optIdx) => {
+        let btnClass = 'option-btn';
+        if (awaitingRetry) {
+            if (opt.isCorrect) {
+                btnClass += ' correct';
+            } else if (optIdx === lastWrongOption) {
+                btnClass += ' wrong';
+            }
+        }
+        const disabledAttr = awaitingRetry ? 'disabled' : '';
+        optionsHtml += `<button class="${btnClass}" ${disabledAttr} onclick="selectAnswer(${qObj.origIdx}, ${optIdx})">${opt.text}</button>`;
     });
+    optionsHtml += '</div>';
+
+    let feedbackHtml = '';
+    if (awaitingRetry) {
+        const correctAnswer = qObj.options.find(option => option.isCorrect).text;
+        feedbackHtml = `
+            <div class="test-feedback">
+                <p><strong>Правильный ответ:</strong> ${correctAnswer}</p>
+                <p><strong>Пояснение:</strong> запомните связку: «${qObj.question}» — «${correctAnswer}».</p>
+                <button class="btn-continue" onclick="moveQuestionToEnd()">Понятно, дальше</button>
+            </div>
+        `;
+    }
+
+    card.innerHTML = `
+        <div class="q-title">${qObj.question}</div>
+        ${optionsHtml}
+        ${feedbackHtml}
+    `;
+    listEl.appendChild(card);
 
     updateStats();
 }
 
 // Обработка выбора ответа
 function selectAnswer(origIdx, chosenOptIdx) {
-    if (userAnswers[origIdx] !== undefined) return;
-    userAnswers[origIdx] = chosenOptIdx;
+    if (awaitingRetry || testQuestions.length === 0 || testQuestions[0].origIdx !== origIdx) return;
+
+    if (testQuestions[0].options[chosenOptIdx].isCorrect) {
+        correctCount++;
+        testQuestions.shift();
+    } else {
+        wrongCount++;
+        awaitingRetry = true;
+        lastWrongOption = chosenOptIdx;
+    }
+
+    renderTest();
+}
+
+// Переносим вопрос с ошибкой в конец очереди после показа ответа
+function moveQuestionToEnd() {
+    if (!awaitingRetry || testQuestions.length === 0) return;
+    testQuestions.push(testQuestions.shift());
+    awaitingRetry = false;
+    lastWrongOption = null;
     renderTest();
 }
 
 // Обновление статистики
 function updateStats() {
-    let answeredCount = 0;
-    let correctCount = 0;
-    let wrongCount = 0;
-
-    testQuestions.forEach(qObj => {
-        const ans = userAnswers[qObj.origIdx];
-        if (ans !== undefined) {
-            answeredCount++;
-            if (qObj.options[ans].isCorrect) {
-                correctCount++;
-            } else {
-                wrongCount++;
-            }
-        }
-    });
-
     document.getElementById('test-stats').textContent = 
-        `Отвечено: ${answeredCount} / ${rawQuestions.length} | Верно: ${correctCount} | Ошибок: ${wrongCount}`;
+        `Освоено: ${correctCount} / ${rawQuestions.length} | Осталось: ${testQuestions.length} | Ошибок: ${wrongCount}`;
 }
 
 // Сброс теста
 function resetTest() {
-    userAnswers = {};
+    correctCount = 0;
+    wrongCount = 0;
+    awaitingRetry = false;
+    lastWrongOption = null;
     prepareTestData(false);
     renderTest();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -704,7 +758,10 @@ function resetTest() {
 
 // Перемешать вопросы и сбросить
 function shuffleQuestions() {
-    userAnswers = {};
+    correctCount = 0;
+    wrongCount = 0;
+    awaitingRetry = false;
+    lastWrongOption = null;
     prepareTestData(true);
     renderTest();
     window.scrollTo({ top: 0, behavior: 'smooth' });
