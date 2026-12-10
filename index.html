@@ -65,6 +65,29 @@
             gap: 10px;
         }
 
+        .section-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .section-btn {
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .section-btn.active {
+            background: #0f172a;
+            color: white;
+            border-color: #0f172a;
+        }
+
         .tab-btn {
             padding: 8px 16px;
             border: 1px solid var(--border);
@@ -254,7 +277,7 @@
 
 <header>
     <div class="header-container">
-        <h1>История Казахстана (300 вопросов)</h1>
+        <h1 id="page-title">История Казахстана</h1>
         <div class="tabs">
             <button class="tab-btn active" onclick="switchTab('qa')" id="tab-qa">1. Вопрос — Ответ</button>
             <button class="tab-btn" onclick="switchTab('test')" id="tab-test">2. Тест</button>
@@ -263,6 +286,8 @@
 </header>
 
 <div class="container">
+    <nav class="section-tabs" id="section-tabs" aria-label="Разделы вопросов"></nav>
+
     <!-- РАЗДЕЛ 1: ВОПРОС-ОТВЕТ -->
     <div id="section-qa">
         <div class="controls">
@@ -595,6 +620,45 @@ let correctCount = 0;
 let wrongCount = 0;
 let awaitingRetry = false;
 let lastWrongOption = null;
+let selectedStart = 0;
+let selectedEnd = rawQuestions.length;
+let selectedLabel = 'Все';
+
+function getSectionCount() {
+    return selectedEnd - selectedStart;
+}
+
+function renderSectionTabs() {
+    const tabsEl = document.getElementById('section-tabs');
+    const sections = [];
+
+    for (let start = 0; start < rawQuestions.length; start += 50) {
+        const end = Math.min(start + 50, rawQuestions.length);
+        sections.push({
+            start,
+            end,
+            label: `${start + 1}-${end}`
+        });
+    }
+    sections.push({ start: 0, end: rawQuestions.length, label: 'Все' });
+
+    tabsEl.innerHTML = sections.map(section => `
+        <button class="section-btn ${selectedStart === section.start && selectedEnd === section.end ? 'active' : ''}"
+                onclick="switchSection(${section.start}, ${section.end}, '${section.label}')">
+            ${section.label === 'Все' ? 'Все вопросы' : `Вопросы ${section.label}`}
+        </button>
+    `).join('');
+}
+
+function switchSection(start, end, label) {
+    selectedStart = start;
+    selectedEnd = end;
+    selectedLabel = label;
+    document.getElementById('search-qa').value = '';
+    renderSectionTabs();
+    renderQA();
+    resetTest();
+}
 
 // Переключение вкладок
 function switchTab(tab) {
@@ -612,6 +676,7 @@ function renderQA() {
 
     let count = 0;
     rawQuestions.forEach((item, idx) => {
+        if (idx < selectedStart || idx >= selectedEnd) return;
         const qText = item[0];
         const correctAns = item[1][item[2]];
 
@@ -627,12 +692,13 @@ function renderQA() {
         }
     });
 
-    document.getElementById('qa-count').textContent = `Показано: ${count} из ${rawQuestions.length}`;
+    document.getElementById('qa-count').textContent = `Показано: ${count} из ${getSectionCount()} (${selectedLabel})`;
 }
 
 // Подготовка данных для теста (перемешивание вариантов ответа внутри каждого вопроса)
 function prepareTestData(shuffleOrder = false) {
-    testQuestions = rawQuestions.map((item, origIdx) => {
+    testQuestions = rawQuestions.slice(selectedStart, selectedEnd).map((item, relativeIdx) => {
+        const origIdx = selectedStart + relativeIdx;
         const optionsWithFlag = item[1].map((optText, optIdx) => ({
             text: optText,
             isCorrect: optIdx === item[2]
@@ -742,7 +808,7 @@ function moveQuestionToEnd() {
 // Обновление статистики
 function updateStats() {
     document.getElementById('test-stats').textContent = 
-        `Освоено: ${correctCount} / ${rawQuestions.length} | Осталось: ${testQuestions.length} | Ошибок: ${wrongCount}`;
+        `Освоено: ${correctCount} / ${getSectionCount()} | Осталось: ${testQuestions.length} | Ошибок: ${wrongCount} (${selectedLabel})`;
 }
 
 // Сброс теста
@@ -771,6 +837,8 @@ function shuffleQuestions() {
 renderQA();
 prepareTestData(false);
 renderTest();
+renderSectionTabs();
+document.getElementById('page-title').textContent = `История Казахстана (${rawQuestions.length} вопросов)`;
 </script>
 
 </body>
