@@ -6,19 +6,19 @@
     <title>История Казахстана: 300 вопросов и тест</title>
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --bg: #f8fafc;
+            --primary: #5b5ce2;
+            --primary-hover: #4748c8;
+            --bg: #f3f5fb;
             --card-bg: #ffffff;
-            --text: #1e293b;
+            --text: #172033;
             --text-muted: #64748b;
-            --border: #e2e8f0;
-            --success-bg: #dcfce7;
-            --success-border: #22c55e;
-            --success-text: #15803d;
-            --error-bg: #fee2e2;
-            --error-border: #ef4444;
-            --error-text: #b91c1c;
+            --border: #e3e7f1;
+            --success-bg: #e8f8ef;
+            --success-border: #20a464;
+            --success-text: #14794a;
+            --error-bg: #fff0ef;
+            --error-border: #ed6a5e;
+            --error-text: #b83b34;
         }
 
         * {
@@ -29,19 +29,22 @@
         }
 
         body {
-            background-color: var(--bg);
+            background:
+                radial-gradient(ellipse at 10% 0%, rgba(91, 92, 226, 0.10), transparent 34rem),
+                linear-gradient(180deg, #f8f9fd 0%, var(--bg) 42rem);
             color: var(--text);
             line-height: 1.6;
             padding-bottom: 50px;
         }
 
         header {
-            background: var(--card-bg);
+            background: rgba(255, 255, 255, 0.92);
             border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
             z-index: 100;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 8px 28px rgba(25, 35, 70, 0.06);
         }
 
         .header-container {
@@ -62,6 +65,7 @@
 
         .tabs {
             display: flex;
+            flex-wrap: wrap;
             gap: 10px;
         }
 
@@ -77,15 +81,16 @@
             border: 1px solid var(--border);
             background: var(--card-bg);
             color: var(--text);
-            border-radius: 8px;
+            border-radius: 999px;
             cursor: pointer;
             font-weight: 600;
+            transition: all 0.18s ease;
         }
 
         .section-btn.active {
-            background: #0f172a;
+            background: #202846;
             color: white;
-            border-color: #0f172a;
+            border-color: #202846;
         }
 
         .tab-btn {
@@ -106,7 +111,7 @@
         }
 
         .container {
-            max-width: 900px;
+            max-width: 1000px;
             margin: 25px auto;
             padding: 0 20px;
         }
@@ -120,8 +125,9 @@
             margin-bottom: 20px;
             background: var(--card-bg);
             padding: 15px;
-            border-radius: 10px;
+            border-radius: 16px;
             border: 1px solid var(--border);
+            box-shadow: 0 8px 24px rgba(25, 35, 70, 0.035);
         }
 
         .search-input {
@@ -172,10 +178,10 @@
         .card {
             background: var(--card-bg);
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 16px;
             padding: 20px;
             margin-bottom: 15px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            box-shadow: 0 10px 26px rgba(25, 35, 70, 0.055);
         }
 
         .q-title {
@@ -207,20 +213,42 @@
         }
 
         .option-btn {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
             text-align: left;
             padding: 12px 15px;
             border: 1px solid var(--border);
             background: var(--bg);
-            border-radius: 8px;
+            border-radius: 12px;
             cursor: pointer;
             font-size: 0.95rem;
             color: var(--text);
-            transition: all 0.15s;
+            transition: all 0.15s ease;
+        }
+
+        .session-option-number {
+            display: inline-grid;
+            flex: 0 0 25px;
+            height: 25px;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 750;
         }
 
         .option-btn:hover:not(:disabled) {
             border-color: var(--primary);
             background: #eff6ff;
+        }
+
+        .option-btn.selected:not(:disabled) {
+            border-color: var(--primary);
+            background: #dbeafe;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
         }
 
         .option-btn:disabled {
@@ -243,8 +271,8 @@
         .test-feedback {
             margin-top: 14px;
             padding: 14px;
-            border-radius: 8px;
-            background: var(--error-bg);
+            border-radius: 12px;
+            background: linear-gradient(135deg, #fff4f1, #fffaf3);
             border-left: 4px solid var(--error-border);
             color: var(--text);
         }
@@ -271,6 +299,172 @@
         .hidden {
             display: none !important;
         }
+
+        button {
+            font: inherit;
+        }
+
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid rgba(91, 92, 226, 0.3);
+            outline-offset: 2px;
+        }
+
+        .session-intro,
+        .session-result {
+            max-width: 760px;
+            margin: 28px auto;
+            padding: clamp(24px, 5vw, 48px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: linear-gradient(145deg, #fff 30%, #f5f5ff);
+            box-shadow: 0 18px 50px rgba(35, 41, 90, 0.10);
+            text-align: center;
+        }
+
+        .session-kicker {
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .session-intro h2,
+        .session-result h2 {
+            margin: 8px 0 10px;
+            font-size: clamp(1.7rem, 4vw, 2.4rem);
+            line-height: 1.2;
+        }
+
+        .session-intro p,
+        .session-result p {
+            color: var(--text-muted);
+        }
+
+        .session-meta {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 22px 0;
+        }
+
+        .session-meta span {
+            padding: 8px 13px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: white;
+            font-weight: 650;
+        }
+
+        .session-card {
+            max-width: 800px;
+            margin: 20px auto;
+        }
+
+        .session-progress {
+            height: 9px;
+            overflow: hidden;
+            margin: 12px 0 22px;
+            border-radius: 999px;
+            background: #e8eaf4;
+        }
+
+        .session-progress span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #5b5ce2, #9b70ed);
+            transition: width 0.25s ease;
+        }
+
+        .session-question-count {
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .session-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 18px;
+        }
+
+        .session-review {
+            margin-top: 25px;
+            text-align: left;
+        }
+
+        .session-review-item {
+            padding: 13px 15px;
+            margin-top: 10px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: white;
+        }
+
+        .session-review-item p + p {
+            margin-top: 4px;
+        }
+
+        .session-score {
+            margin: 14px 0 2px;
+            color: var(--primary);
+            font-size: clamp(3rem, 10vw, 5rem);
+            font-weight: 850;
+            line-height: 1;
+        }
+
+        .btn-primary {
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 11px;
+            background: var(--primary);
+            color: white;
+            font-weight: 750;
+            cursor: pointer;
+            box-shadow: 0 7px 16px rgba(91, 92, 226, 0.22);
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            cursor: not-allowed;
+            opacity: 0.48;
+            box-shadow: none;
+            transform: none;
+        }
+
+        @media (max-width: 640px) {
+            .header-container {
+                align-items: flex-start;
+            }
+
+            .tabs {
+                width: 100%;
+            }
+
+            .tab-btn {
+                flex: 1;
+                padding: 8px 10px;
+            }
+
+            .controls {
+                align-items: stretch;
+            }
+
+            .search-input {
+                min-width: 100%;
+            }
+
+            #test-controls > div:last-child {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 <body>
@@ -281,6 +475,7 @@
         <div class="tabs">
             <button class="tab-btn active" onclick="switchTab('qa')" id="tab-qa">1. Вопрос — Ответ</button>
             <button class="tab-btn" onclick="switchTab('test')" id="tab-test">2. Тест</button>
+            <button class="tab-btn" onclick="switchTab('session')" id="tab-session">3. Сессия</button>
         </div>
     </div>
 </header>
@@ -299,14 +494,20 @@
 
     <!-- РАЗДЕЛ 2: ТЕСТ -->
     <div id="section-test" class="hidden">
-        <div class="controls">
+        <div class="controls" id="test-controls">
             <div class="stats-bar" id="test-stats">Отвечено: 0 / 300 | Верно: 0 | Ошибок: 0</div>
-            <div style="display: flex; gap: 10px;">
+            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <span class="stats-bar">↑/↓ — выбрать, Enter — ответить, 1–5 — вариант</span>
                 <button class="btn-shuffle" onclick="shuffleQuestions()">Перемешать вопросы</button>
                 <button class="btn-reset" onclick="resetTest()">Сбросить</button>
             </div>
         </div>
         <div id="test-list"></div>
+    </div>
+
+    <!-- РАЗДЕЛ 3: СЕССИЯ НА ОЦЕНКУ -->
+    <div id="section-session" class="hidden">
+        <div id="session-content"></div>
     </div>
 </div>
 
@@ -623,6 +824,14 @@ let lastWrongOption = null;
 let selectedStart = 0;
 let selectedEnd = rawQuestions.length;
 let selectedLabel = 'Все';
+let selectedOption = 0;
+const SESSION_QUESTION_COUNT = 40;
+let sessionQuestions = [];
+let sessionAnswers = [];
+let sessionIndex = 0;
+let sessionSelectedOption = null;
+let sessionSubmitted = false;
+let sessionStarted = false;
 
 function getSectionCount() {
     return selectedEnd - selectedStart;
@@ -664,8 +873,49 @@ function switchSection(start, end, label) {
 function switchTab(tab) {
     document.getElementById('tab-qa').classList.toggle('active', tab === 'qa');
     document.getElementById('tab-test').classList.toggle('active', tab === 'test');
+    document.getElementById('tab-session').classList.toggle('active', tab === 'session');
     document.getElementById('section-qa').classList.toggle('hidden', tab !== 'qa');
     document.getElementById('section-test').classList.toggle('hidden', tab !== 'test');
+    document.getElementById('section-session').classList.toggle('hidden', tab !== 'session');
+    document.getElementById('section-tabs').classList.toggle('hidden', tab === 'session');
+    if (tab === 'session') renderSession();
+}
+
+function getQuestionCue(question) {
+    return question
+        .replace(/^(?:в каком году|в каком веке|в какие годы|когда|кто|что|какого|каким|какую|каких|какой|какая|какое|какие|где|как звали|как|с кем|при каком|чем|кому|чья|чьей|определите|укажите)\s*/i, '')
+        .replace(/[?։:;]+$/, '')
+        .trim() || question;
+}
+
+function getAnswerType(question) {
+    if (/^(?:в каком году|в какие годы|в каком веке|каким годом|какого года|когда|годы?|даты?|периоды?)(?:\s|[?!,:])/i.test(question)) {
+        return 'дату или период';
+    }
+    if (/^(?:кто|кем|кому|чей|чья|чьей|как звали)(?:\s|[?!,:])/i.test(question)
+        || /автор|правител|основател|полковод|руководител/i.test(question)
+        || /(?:^|[\s«(])(?:хан(?:а|е|ом|ы)?|каган(?:а|у|ом)?)(?=[\s».,:!?]|$)/i.test(question)) {
+        return 'имя или роль исторического деятеля';
+    }
+    if (/^(?:где|куда|откуда)(?:\s|[?!,:])/i.test(question) || /территор|регион|место|части казахстана/i.test(question)) {
+        return 'место или территорию';
+    }
+    if (/как называл|название|титул|термин|что это|что называл/i.test(question)) {
+        return 'понятие или название';
+    }
+    if (/объектом изучения|предметом изучения|суть вопроса/i.test(question)) {
+        return 'определение или предмет изучения';
+    }
+    return 'исторический факт или причинно-следственную связь';
+}
+
+function buildAnswerHint(question, chosenAnswer, correctAnswer) {
+    const cue = getQuestionCue(question);
+    const answerType = getAnswerType(question);
+    return `
+        <p><strong>Твой вариант:</strong> ${chosenAnswer}</p>
+        <p><strong>Подсказка для запоминания:</strong> сначала определи, что ищет вопрос — ${answerType}, и отсеки варианты другого типа. Ключевые слова: «${cue}». Запомни связь: «${cue}» → «${correctAnswer}».</p>
+    `;
 }
 
 // Рендер раздела 1: Вопрос - Ответ
@@ -752,6 +1002,8 @@ function renderTest() {
             } else if (optIdx === lastWrongOption) {
                 btnClass += ' wrong';
             }
+        } else if (optIdx === selectedOption) {
+            btnClass += ' selected';
         }
         const disabledAttr = awaitingRetry ? 'disabled' : '';
         optionsHtml += `<button class="${btnClass}" ${disabledAttr} onclick="selectAnswer(${qObj.origIdx}, ${optIdx})">${opt.text}</button>`;
@@ -761,10 +1013,11 @@ function renderTest() {
     let feedbackHtml = '';
     if (awaitingRetry) {
         const correctAnswer = qObj.options.find(option => option.isCorrect).text;
+        const chosenAnswer = qObj.options[lastWrongOption].text;
         feedbackHtml = `
             <div class="test-feedback">
                 <p><strong>Правильный ответ:</strong> ${correctAnswer}</p>
-                <p><strong>Пояснение:</strong> запомните связку: «${qObj.question}» — «${correctAnswer}».</p>
+                ${buildAnswerHint(qObj.question, chosenAnswer, correctAnswer)}
                 <button class="btn-continue" onclick="moveQuestionToEnd()">Понятно, дальше</button>
             </div>
         `;
@@ -787,6 +1040,7 @@ function selectAnswer(origIdx, chosenOptIdx) {
     if (testQuestions[0].options[chosenOptIdx].isCorrect) {
         correctCount++;
         testQuestions.shift();
+        selectedOption = 0;
     } else {
         wrongCount++;
         awaitingRetry = true;
@@ -802,6 +1056,7 @@ function moveQuestionToEnd() {
     testQuestions.push(testQuestions.shift());
     awaitingRetry = false;
     lastWrongOption = null;
+    selectedOption = 0;
     renderTest();
 }
 
@@ -817,6 +1072,7 @@ function resetTest() {
     wrongCount = 0;
     awaitingRetry = false;
     lastWrongOption = null;
+    selectedOption = 0;
     prepareTestData(false);
     renderTest();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -828,10 +1084,224 @@ function shuffleQuestions() {
     wrongCount = 0;
     awaitingRetry = false;
     lastWrongOption = null;
+    selectedOption = 0;
     prepareTestData(true);
     renderTest();
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+function startSession() {
+    const shuffledIndices = rawQuestions.map((_, index) => index);
+    for (let i = shuffledIndices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledIndices[i], shuffledIndices[j]] = [shuffledIndices[j], shuffledIndices[i]];
+    }
+
+    sessionQuestions = shuffledIndices.slice(0, Math.min(SESSION_QUESTION_COUNT, rawQuestions.length)).map(origIdx => {
+        const item = rawQuestions[origIdx];
+        const options = item[1].map((text, optionIdx) => ({
+            text,
+            isCorrect: optionIdx === item[2]
+        }));
+        for (let i = options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [options[i], options[j]] = [options[j], options[i]];
+        }
+        return { origIdx, question: item[0], options };
+    });
+
+    sessionAnswers = [];
+    sessionIndex = 0;
+    sessionSelectedOption = null;
+    sessionSubmitted = false;
+    sessionStarted = true;
+    renderSession();
+}
+
+function renderSession() {
+    const content = document.getElementById('session-content');
+
+    if (!sessionStarted) {
+        content.innerHTML = `
+            <section class="session-intro">
+                <div class="session-kicker">Проверка знаний</div>
+                <h2>Сессия на оценку</h2>
+                <p>Случайная выборка из всей базы. Ответы не показываются до конца — результат зависит только от правильных ответов.</p>
+                <div class="session-meta">
+                    <span>${Math.min(SESSION_QUESTION_COUNT, rawQuestions.length)} случайных вопросов</span>
+                    <span>Итог в процентах</span>
+                    <span>Без повторов в одной сессии</span>
+                </div>
+                <button class="btn-primary" onclick="startSession()">Начать сессию</button>
+            </section>
+        `;
+        return;
+    }
+
+    if (sessionIndex >= sessionQuestions.length) {
+        renderSessionResult(content);
+        return;
+    }
+
+    const qObj = sessionQuestions[sessionIndex];
+    const progress = ((sessionIndex + (sessionSubmitted ? 1 : 0)) / sessionQuestions.length) * 100;
+    const optionsHtml = qObj.options.map((option, optionIdx) => {
+        const selectedClass = sessionSelectedOption === optionIdx ? ' selected' : '';
+        const disabledAttr = sessionSubmitted ? 'disabled' : '';
+        return `
+            <button class="option-btn${selectedClass}" ${disabledAttr} onclick="selectSessionOption(${optionIdx})">
+                <span class="session-option-number">${optionIdx + 1}</span> ${option.text}
+            </button>
+        `;
+    }).join('');
+
+    const actionHtml = sessionSubmitted
+        ? `<button class="btn-primary" onclick="advanceSession()">${sessionIndex === sessionQuestions.length - 1 ? 'Завершить сессию' : 'Следующий вопрос'}</button>`
+        : `<button class="btn-primary" onclick="submitSessionAnswer()" ${sessionSelectedOption === null ? 'disabled' : ''}>Ответить</button>`;
+
+    content.innerHTML = `
+        <section class="card session-card">
+            <div class="session-question-count">Вопрос ${sessionIndex + 1} из ${sessionQuestions.length}</div>
+            <div class="session-progress" role="progressbar" aria-label="Прогресс сессии" aria-valuenow="${Math.round(progress)}" aria-valuemin="0" aria-valuemax="100">
+                <span style="width: ${progress}%"></span>
+            </div>
+            <h2 class="q-title">${qObj.question}</h2>
+            <div class="options-list">${optionsHtml}</div>
+            <div class="session-actions">${actionHtml}</div>
+        </section>
+    `;
+}
+
+function selectSessionOption(optionIdx) {
+    if (sessionSubmitted || !sessionQuestions[sessionIndex]) return;
+    sessionSelectedOption = optionIdx;
+    renderSession();
+}
+
+function submitSessionAnswer() {
+    if (sessionSubmitted || sessionSelectedOption === null || !sessionQuestions[sessionIndex]) return;
+    const qObj = sessionQuestions[sessionIndex];
+    const chosen = qObj.options[sessionSelectedOption];
+    sessionAnswers.push({
+        question: qObj.question,
+        chosenAnswer: chosen.text,
+        correctAnswer: qObj.options.find(option => option.isCorrect).text,
+        isCorrect: chosen.isCorrect
+    });
+    sessionSubmitted = true;
+    renderSession();
+}
+
+function advanceSession() {
+    if (!sessionSubmitted) return;
+    sessionIndex++;
+    sessionSelectedOption = null;
+    sessionSubmitted = false;
+    renderSession();
+}
+
+function renderSessionResult(content) {
+    const correct = sessionAnswers.filter(answer => answer.isCorrect).length;
+    const percent = Number((correct / sessionQuestions.length * 100).toFixed(1));
+    const wrongAnswers = sessionAnswers
+        .map((answer, index) => ({ ...answer, number: index + 1 }))
+        .filter(answer => !answer.isCorrect);
+    const reviewHtml = wrongAnswers.length
+        ? `<div class="session-review">
+                <h3>Что повторить</h3>
+                ${wrongAnswers.map(answer => `
+                    <article class="session-review-item">
+                        <p><strong>${answer.number}. ${answer.question}</strong></p>
+                        <p>Твой ответ: ${answer.chosenAnswer}</p>
+                        <p><strong>Правильный ответ:</strong> ${answer.correctAnswer}</p>
+                    </article>
+                `).join('')}
+            </div>`
+        : '<p>Без ошибок — отлично!</p>';
+
+    content.innerHTML = `
+        <section class="session-result">
+            <div class="session-kicker">Сессия завершена</div>
+            <h2>Твой результат</h2>
+            <div class="session-score">${percent}%</div>
+            <p>Правильных ответов: ${correct} из ${sessionQuestions.length}</p>
+            ${reviewHtml}
+            <div class="session-actions">
+                <button class="btn-primary" onclick="startSession()">Пройти новую сессию</button>
+            </div>
+        </section>
+    `;
+}
+
+function handleTestKeyboard(event) {
+    const sessionVisible = !document.getElementById('section-session').classList.contains('hidden');
+    if (sessionVisible) {
+        if (!sessionStarted || sessionIndex >= sessionQuestions.length || sessionSubmitted) {
+            if (event.key === 'Enter' && sessionSubmitted) {
+                event.preventDefault();
+                advanceSession();
+            }
+            return;
+        }
+
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            const optionCount = sessionQuestions[sessionIndex].options.length;
+            sessionSelectedOption = sessionSelectedOption === null
+                ? 0
+                : (sessionSelectedOption + 1) % optionCount;
+            renderSession();
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+            event.preventDefault();
+            const optionCount = sessionQuestions[sessionIndex].options.length;
+            sessionSelectedOption = sessionSelectedOption === null
+                ? optionCount - 1
+                : (sessionSelectedOption - 1 + optionCount) % optionCount;
+            renderSession();
+        } else if (/^[1-5]$/.test(event.key)) {
+            event.preventDefault();
+            const optionIndex = Number(event.key) - 1;
+            if (optionIndex < sessionQuestions[sessionIndex].options.length) {
+                sessionSelectedOption = optionIndex;
+                renderSession();
+            }
+        } else if (event.key === 'Enter') {
+            event.preventDefault();
+            if (sessionSelectedOption !== null) submitSessionAnswer();
+        }
+        return;
+    }
+
+    if (!document.getElementById('section-test').classList.contains('hidden')) {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            if (awaitingRetry || testQuestions.length === 0) return;
+            selectedOption = (selectedOption + 1) % testQuestions[0].options.length;
+            renderTest();
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+            event.preventDefault();
+            if (awaitingRetry || testQuestions.length === 0) return;
+            selectedOption = (selectedOption - 1 + testQuestions[0].options.length) % testQuestions[0].options.length;
+            renderTest();
+        } else if (event.key === 'Enter') {
+            event.preventDefault();
+            if (awaitingRetry) {
+                moveQuestionToEnd();
+            } else if (testQuestions.length > 0) {
+                selectAnswer(testQuestions[0].origIdx, selectedOption);
+            }
+        } else if (/^[1-5]$/.test(event.key) && !awaitingRetry && testQuestions.length > 0) {
+            event.preventDefault();
+            const optionIndex = Number(event.key) - 1;
+            if (optionIndex < testQuestions[0].options.length) {
+                selectedOption = optionIndex;
+                renderTest();
+            }
+        }
+    }
+}
+
+document.addEventListener('keydown', handleTestKeyboard);
 
 // Инициализация при загрузке
 renderQA();
